@@ -1,5 +1,5 @@
 # projekt_informatyka_2026_27
-Autor: Adam paw�owski
+Autor: Adam pawłowski
 Laboratorium informatyki 2026/27
 Temat projektu: Gra statki kosmiczne (Space Invaders, SFML 3, C++)
 
