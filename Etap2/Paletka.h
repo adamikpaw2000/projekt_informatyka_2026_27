@@ -1,4 +1,5 @@
 #pragma once
+
 #include <SFML/Graphics.hpp>
 
 class Paletka {
@@ -27,6 +28,11 @@ public:
     void setPosition(sf::Vector2f pos) {
         x = pos.x;
         y = pos.y;
+        shape.setPosition({ x, y });
+    }
+
+    void moveBy(float dx) {
+        x += dx;
         shape.setPosition({ x, y });
     }
 

@@ -1,9 +1,13 @@
 #pragma once
+
 #include <SFML/Graphics.hpp>
+#include <string>
 #include <vector>
-#include "Paletka.h"
-#include "Enemy.h"
+
 #include "Bullet.h"
+#include "Enemy.h"
+#include "GameState.h"
+#include "Paletka.h"
 
 class Game {
 public:
@@ -21,6 +25,9 @@ public:
     void handleEvent(const sf::Event& event);
     void update(sf::Time dt);
     void render(sf::RenderTarget& target) const;
+
+    bool saveGame(const std::string& path = "savegame.txt") const;
+    bool loadGame(const std::string& path = "savegame.txt");
 
     const Paletka& getPlayer() const { return m_player; }
     const std::vector<Enemy>& getEnemies() const { return m_enemies; }
