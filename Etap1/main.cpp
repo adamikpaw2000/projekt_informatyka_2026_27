@@ -42,12 +42,13 @@ int main() {
                 window.close();
             }
             if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
-                if (key->scancode == sf::Keyboard::Scancode::Space && shootCooldown <= 0.f) {
+                if (key->code == sf::Keyboard::Key::Space && shootCooldown <= 0.f) {
                     bullets.emplace_back(player.getX(), player.getY() - player.getWysokosc() / 2.f - 6.f, -9.f, 5.f, true);
                     shootCooldown = 0.25f;
                 }
             }
         }
+
         if (shootCooldown > 0.f) {
             shootCooldown -= 1.f / 60.f;
         }
