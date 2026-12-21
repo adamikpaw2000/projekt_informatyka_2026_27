@@ -1,0 +1,43 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+#include <vector>
+#include "Paletka.h"
+#include "Enemy.h"
+#include "Bullet.h"
+
+class Game {
+public:
+    static constexpr unsigned int WIDTH = 800;
+    static constexpr unsigned int HEIGHT = 600;
+    static constexpr int ROWS = 5;
+    static constexpr int COLS = 10;
+    static constexpr float ENEMY_W = 40.f;
+    static constexpr float ENEMY_H = 24.f;
+    static constexpr float ENEMY_GAP = 12.f;
+
+    Game();
+
+    void reset();
+    void handleEvent(const sf::Event& event);
+    void update(sf::Time dt);
+    void render(sf::RenderTarget& target) const;
+
+    const Paletka& getPlayer() const { return m_player; }
+    const std::vector<Enemy>& getEnemies() const { return m_enemies; }
+    const std::vector<Bullet>& getBullets() const { return m_bullets; }
+    int getScore() const { return m_score; }
+    int getLives() const { return m_lives; }
+
+private:
+    void spawnEnemies();
+    void handleCollisions();
+
+    Paletka m_player;
+    std::vector<Enemy> m_enemies;
+    std::vector<Bullet> m_bullets;
+    float m_shootCooldown = 0.f;
+    float m_enemyDir = 1.f;
+    float m_enemySpeed = 45.f;
+    int m_score = 0;
+    int m_lives = 3;
+};
