@@ -30,7 +30,7 @@ namespace {
             out << score << '\n';
         }
     }
-} // namespace
+}
 
 int main() {
     sf::Font font;
@@ -50,14 +50,23 @@ int main() {
 
     const std::string lastScorePath = "last_score.txt";
     int lastScore = loadLastScore(lastScorePath);
+    bool victoryScoreSaved = false;
 
     sf::Text scoresText(font, "", 32);
     scoresText.setPosition({ 140.f, 160.f });
     scoresText.setFillColor(sf::Color::White);
 
+    sf::Text hudStatusText(font, "", 18);
+    hudStatusText.setPosition({ 16.f, 10.f });
+    hudStatusText.setFillColor(sf::Color::White);
+
     sf::Text hudHintText(font, "F5 - zapisz stan gry   |   F9 - wczytaj stan gry   |   ESC - menu", 18);
     hudHintText.setPosition({ 16.f, static_cast<float>(Game::HEIGHT) - 28.f });
     hudHintText.setFillColor(sf::Color(180, 190, 210));
+
+    sf::Text victoryText(font, "", 34);
+    victoryText.setPosition({ 110.f, 170.f });
+    victoryText.setFillColor(sf::Color::Yellow);
 
     sf::Clock clock;
 
@@ -86,6 +95,7 @@ int main() {
                         const int selected = menu.getSelectedIndex();
                         if (selected == 0) {
                             game.reset();
+                            victoryScoreSaved = false;
                             state = AppState::Playing;
                         }
                         else if (selected == 1) {
@@ -108,14 +118,20 @@ int main() {
                         saveLastScore(lastScorePath, lastScore);
                         state = AppState::Menu;
                     }
-                    else if (keyPressed->scancode == sf::Keyboard::Scancode::F5 ||
-                        keyPressed->scancode == sf::Keyboard::Scancode::S) {
+                    else if (game.isVictory() && keyPressed->scancode == sf::Keyboard::Scancode::R) {
+                        game.reset();
+                        victoryScoreSaved = false;
+                    }
+                    else if (!game.isVictory() &&
+                        (keyPressed->scancode == sf::Keyboard::Scancode::F5 ||
+                            keyPressed->scancode == sf::Keyboard::Scancode::S)) {
                         const bool ok = game.saveGame("savegame.txt");
                         std::cout << (ok ? "Zapisano savegame.txt\n" : "Blad zapisu savegame.txt\n");
                     }
                     else if (keyPressed->scancode == sf::Keyboard::Scancode::F9 ||
                         keyPressed->scancode == sf::Keyboard::Scancode::L) {
                         const bool ok = game.loadGame("savegame.txt");
+                        victoryScoreSaved = game.isVictory();
                         std::cout << (ok ? "Wczytano savegame.txt\n" : "Blad odczytu savegame.txt\n");
                     }
                     else {
@@ -133,6 +149,11 @@ int main() {
         const sf::Time dt = clock.restart();
         if (state == AppState::Playing) {
             game.update(dt);
+            if (game.isVictory() && !victoryScoreSaved) {
+                lastScore = game.getScore();
+                saveLastScore(lastScorePath, lastScore);
+                victoryScoreSaved = true;
+            }
         }
 
         window.clear(sf::Color(15, 18, 28));
@@ -141,7 +162,22 @@ int main() {
         }
         else if (state == AppState::Playing) {
             game.render(window);
+            hudStatusText.setString(
+                "Poziom: " + std::to_string(game.getLevel()) + "/" + std::to_string(Game::MAX_LEVEL) +
+                "   |   Wynik: " + std::to_string(game.getScore())
+            );
+            window.draw(hudStatusText);
             window.draw(hudHintText);
+
+            if (game.isVictory()) {
+                victoryText.setString(
+                    "WYGRALES GRE!\n\n"
+                    "Ukonczono wszystkie 3 poziomy\n"
+                    "Wynik: " + std::to_string(game.getScore()) + "\n\n"
+                    "R - zagraj ponownie   |   ESC - menu"
+                );
+                window.draw(victoryText);
+            }
         }
         else if (state == AppState::Scores) {
             window.draw(scoresText);

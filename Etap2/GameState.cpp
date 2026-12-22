@@ -10,6 +10,7 @@ bool GameState::saveToFile(const std::string& path) const {
 
     out << playerX << ' ' << playerY << ' '
         << lives << ' ' << score << ' '
+        << level << ' ' << (victory ? 1 : 0) << ' '
         << enemyDir << ' ' << enemySpeed << '\n';
 
     out << enemies.size() << '\n';
@@ -32,11 +33,14 @@ bool GameState::loadFromFile(const std::string& path) {
     }
 
     GameState loaded;
+    int victoryInt = 0;
     if (!(in >> loaded.playerX >> loaded.playerY
         >> loaded.lives >> loaded.score
+        >> loaded.level >> victoryInt
         >> loaded.enemyDir >> loaded.enemySpeed)) {
         return false;
     }
+    loaded.victory = (victoryInt != 0);
 
     std::size_t enemyCount = 0;
     if (!(in >> enemyCount)) {

@@ -21,6 +21,8 @@ public:
     float playerY = 0.f;
     int lives = 3;
     int score = 0;
+    int level = 1;
+    bool victory = false;
     float enemyDir = 1.f;
     float enemySpeed = 45.f;
     std::vector<EnemySnapshot> enemies;

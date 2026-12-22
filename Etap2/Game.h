@@ -18,6 +18,7 @@ public:
     static constexpr float ENEMY_W = 40.f;
     static constexpr float ENEMY_H = 24.f;
     static constexpr float ENEMY_GAP = 12.f;
+    static constexpr int MAX_LEVEL = 3;
 
     Game();
 
@@ -34,6 +35,8 @@ public:
     const std::vector<Bullet>& getBullets() const { return m_bullets; }
     int getScore() const { return m_score; }
     int getLives() const { return m_lives; }
+    int getLevel() const { return m_level; }
+    bool isVictory() const { return m_victory; }
 
 private:
     void spawnEnemies();
@@ -47,4 +50,6 @@ private:
     float m_enemySpeed = 45.f;
     int m_score = 0;
     int m_lives = 3;
+    int m_level = 1;
+    bool m_victory = false;
 };

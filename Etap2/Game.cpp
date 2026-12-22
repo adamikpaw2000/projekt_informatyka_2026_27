@@ -32,25 +32,50 @@ void Game::reset() {
     m_enemySpeed = 45.f;
     m_score = 0;
     m_lives = 3;
+    m_level = 1;
+    m_victory = false;
     spawnEnemies();
 }
 
 void Game::spawnEnemies() {
     m_enemies.clear();
+    m_enemyDir = 1.f;
+    m_enemySpeed = 45.f + static_cast<float>(m_level - 1) * 20.f;
+
     const float totalW = COLS * ENEMY_W + (COLS - 1) * ENEMY_GAP;
     const float startX = (static_cast<float>(WIDTH) - totalW) * 0.5f;
     const float startY = 60.f;
 
     for (int r = 0; r < ROWS; ++r) {
+        int hp = 1;
+        if (m_level == 2) {
+            hp = (r < 2) ? 2 : 1;
+        }
+        else if (m_level >= 3) {
+            if (r == 0) {
+                hp = 3;
+            }
+            else if (r < 3) {
+                hp = 2;
+            }
+            else {
+                hp = 1;
+            }
+        }
+
         for (int c = 0; c < COLS; ++c) {
             const float x = startX + c * (ENEMY_W + ENEMY_GAP);
             const float y = startY + r * (ENEMY_H + ENEMY_GAP);
-            m_enemies.emplace_back(sf::Vector2f{ x, y }, sf::Vector2f{ ENEMY_W, ENEMY_H }, 1);
+            m_enemies.emplace_back(sf::Vector2f{ x, y }, sf::Vector2f{ ENEMY_W, ENEMY_H }, hp);
         }
     }
 }
 
 void Game::handleEvent(const sf::Event& event) {
+    if (m_victory) {
+        return;
+    }
+
     if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
         if (key->scancode == sf::Keyboard::Scancode::Space && m_shootCooldown <= 0.f) {
             const float px = m_player.getX();
@@ -62,6 +87,10 @@ void Game::handleEvent(const sf::Event& event) {
 }
 
 void Game::update(sf::Time dt) {
+    if (m_victory) {
+        return;
+    }
+
     const float seconds = dt.asSeconds();
     if (m_shootCooldown > 0.f) {
         m_shootCooldown = std::max(0.f, m_shootCooldown - seconds);
@@ -139,7 +168,15 @@ void Game::update(sf::Time dt) {
         m_enemies.end());
 
     if (m_enemies.empty()) {
-        spawnEnemies();
+        if (m_level < MAX_LEVEL) {
+            ++m_level;
+            m_bullets.clear();
+            spawnEnemies();
+        }
+        else {
+            m_bullets.clear();
+            m_victory = true;
+        }
     }
 }
 
@@ -159,6 +196,8 @@ bool Game::saveGame(const std::string& path) const {
     state.playerY = m_player.getY();
     state.lives = m_lives;
     state.score = m_score;
+    state.level = m_level;
+    state.victory = m_victory;
     state.enemyDir = m_enemyDir;
     state.enemySpeed = m_enemySpeed;
 
@@ -185,6 +224,8 @@ bool Game::loadGame(const std::string& path) {
     m_player.setPosition({ state.playerX, state.playerY });
     m_lives = state.lives;
     m_score = state.score;
+    m_level = std::clamp(state.level, 1, MAX_LEVEL);
+    m_victory = state.victory;
     m_enemyDir = state.enemyDir;
     m_enemySpeed = state.enemySpeed;
 
